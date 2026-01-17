@@ -1,9 +1,12 @@
 package org.Root;
+
 public class SchedulerThread implements Runnable {
 
     private Scheduler scheduler;
     private Dispatcher dispatcher;
     private CPU cpu;
+
+    private int tick = 0; // simulated time tick
 
     public SchedulerThread(Scheduler s, Dispatcher d, CPU c) {
         this.scheduler = s;
@@ -14,18 +17,34 @@ public class SchedulerThread implements Runnable {
     @Override
     public void run() {
         while (true) {
+            tick++;
+
+
+            scheduler.applyAging(tick);
+
             Process p = scheduler.getNextProcess();
-            if (p == null) continue;
+            if (p == null) {
+                sleep();
+                continue;
+            }
 
             dispatcher.dispatch(p, cpu);
+
             Process result = cpu.execute(scheduler.getTimeQuantum());
 
             if (result != null &&
                     result.getState() == ProcessState.READY) {
+
                 scheduler.addProcess(result);
             }
 
-            try { Thread.sleep(300); } catch (InterruptedException e) {}
+            sleep();
         }
+    }
+
+    private void sleep() {
+        try {
+            Thread.sleep(300);
+        } catch (InterruptedException ignored) {}
     }
 }

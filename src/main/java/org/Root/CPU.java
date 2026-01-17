@@ -11,7 +11,12 @@ public class CPU {
     public synchronized Process execute(int quantum) {
         if (current == null) return null;
 
-        current.execute(quantum);
+        if (quantum <= 0) {
+            // Priority scheduling: run to completion
+            current.executeToCompletion();
+        } else {
+            current.execute(quantum);
+        }
 
         Process finished = current;
 
@@ -32,6 +37,7 @@ public class CPU {
         current = null;
         return finished;
     }
+
 
     public synchronized boolean isIdle() {
         return current == null;

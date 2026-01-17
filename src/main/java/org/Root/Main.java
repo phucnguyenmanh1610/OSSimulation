@@ -1,35 +1,42 @@
 package org.Root;
 
 import java.util.ArrayList;
-import java.util.List;
+
 public class Main {
     public static void main(String[] args) {
 
-        Scheduler scheduler = new Scheduler(2);
+        // Priority scheduling + aging
+        Scheduler scheduler = new Scheduler(
+                2,
+                Scheduler.Policy.PRIORITY
+        );
+
+        // Custom aging: threshold = 3 ticks, boost = 2
+        scheduler.setAgingPolicy(
+                new ThresholdAgingPolicy(3, 2)
+        );
+
         CPU cpu = new CPU();
         Dispatcher dispatcher = new Dispatcher();
 
-        scheduler.addProcess(new Process(1, 2, 5));
-        scheduler.addProcess(new Process(2, 1, 3));
-        scheduler.addProcess(new Process(3, 3, 4));
-        scheduler.addProcess(new Process(1, 3, 7));
-        scheduler.addProcess(new Process(2, 1, 4));
-        scheduler.addProcess(new Process(3, 2, 6));
-        scheduler.addProcess(new Process(4, 5, 3));
-        scheduler.addProcess(new Process(5, 4, 5));
-        scheduler.addProcess(new Process(6, 2, 8));
+        // 5 process
+        scheduler.addProcess(new Process(1, 1, 4)); // high
+        scheduler.addProcess(new Process(2, 4, 6)); // mid
+        scheduler.addProcess(new Process(3, 8, 5)); // low -> aging
+        scheduler.addProcess(new Process(4, 6, 7)); // low
+        scheduler.addProcess(new Process(5, 2, 3)); // fairly high
 
-        Thread t1 = new Thread(
+        Thread schedulerThread = new Thread(
                 new SchedulerThread(scheduler, dispatcher, cpu),
                 "SchedulerThread"
         );
 
-        Thread t2 = new Thread(
+        Thread stateManagerThread = new Thread(
                 new StateManagerThread(scheduler, new ArrayList<>()),
                 "StateManagerThread"
         );
 
-        t1.start();
-        t2.start();
+        schedulerThread.start();
+        stateManagerThread.start();
     }
 }

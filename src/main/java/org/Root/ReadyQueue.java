@@ -7,7 +7,7 @@ public class ReadyQueue {
     // Round Robin queue
     private Queue<Process> rrQueue = new LinkedList<>();
 
-    // Priority queue (priority nhỏ hơn = ưu tiên cao hơn)
+    // Priority queue
     private PriorityQueue<Process> priorityQueue =
             new PriorityQueue<>(Comparator
                     .comparingInt(Process::getPriority));

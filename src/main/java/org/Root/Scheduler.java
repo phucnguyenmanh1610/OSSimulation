@@ -8,6 +8,17 @@ public class Scheduler {
     public enum Policy { ROUND_ROBIN, PRIORITY }
 
     private Policy policy;
+    private AgingPolicy agingPolicy;
+
+    public void setAgingPolicy(AgingPolicy policy) {
+        this.agingPolicy = policy;
+    }
+
+    public synchronized void applyAging(int currentTick) {
+        if (policy == Policy.PRIORITY && agingPolicy != null) {
+            agingPolicy.apply(readyQueue, currentTick);
+        }
+    }
 
     public Scheduler(int quantum) {
         this(quantum, Policy.ROUND_ROBIN);
